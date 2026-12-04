@@ -417,6 +417,8 @@ public class MyInterceptor implements Interceptor {
 作用：告诉编译器：“我这个方法是重写父类的”。如果你名字拼错了，编译器会立刻标红报错。
 @Valid 或 @Validated
 作用：配合 DTO 里的 @NotBlank、@NotNull 等，自动校验前端传过来的参数是否合法。
+4. 序列化和反序列化
+序列化是 Java 对象 → JSON，反序列化是 JSON → Java 对象。一般前端传递的json参数就需要返序列化处理
 ```
 
 1. spring mvc框架
@@ -536,7 +538,7 @@ dataSourceMapper.selectList(
 
 2. Class\<? extends DataSourceAdapter> clazz = adapterClasses.get(type)
    1. 反射实例化：根据运行时的信息动态决定 new 哪个类
-   2. 反射是如何拿到实例和加载对应的实现方法？反射后就拿到了对应的实例，然后就可以调用实例的方法
+   2. 反射是如何拿到实例和加载对应的实现方法？反射后就拿到了对应的实例，然后就可以调用实例的方法。用if写死其实也行，但是违法了开闭原则，每次加一个新的适配器就需要改代码。
 3. SPI（Service Provider Interface，服务提供者接口）是 Java 内置的一套"插件发现机制"：接口方只定义规范，实现方把实现类写在一个约定好的文件里，运行时由 JVM 自动发现并加载。
 
 你的项目里，适配器框架就是靠 SPI 把十几个 adapter-xxx 模块"插"进来的。
