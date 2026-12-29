@@ -13,6 +13,11 @@
 1. 在java中，一个单独的java文件是无法通过java xxx.java运行的，需要先编译，再运行。通过javac xxx.java编译，生成一个xxx.class文件，这个class文件称为字节码文件，再通过java xxx运行。
 2. 一个 Spring Boot 服务从命令到可访问，大致经历这些阶段：Maven 阶段、JVM 阶段、Spring 容器阶段、Web 服务器阶段、外部资源连接阶段、业务初始化阶段
 
+
+# 修饰符
+1. private
+2. public
+
 # 基础概览
 
 1. SpringBootApplication标注在某个类，运行这个类的main方法来启动SpringBoot应用
@@ -22,16 +27,16 @@
 
 ## 类
 我们通常根据职责（职责单一原则）来给类分类。下面按你最容易理解的业务流从外到内列举：
-1. Controller（控制器类）
-作用：对应前端的 API 接口。负责接收前端传来的请求参数，调用 Service 处理业务，然后把结果返回给前端。
+1. Controller（控制器类）  
+作用：对应前端的 API 接口。负责接收前端传来的请求参数，调用 Service 处理业务，然后把结果返回给前端。  
 特点：里面通常只有简单的参数校验和转发，不写复杂的业务逻辑。
 
-2. Service（业务逻辑类）
-作用：系统的核心。所有的业务规则、计算、判断都在这里。
+2. Service（业务逻辑类）  
+作用：系统的核心。所有的业务规则、计算、判断都在这里。  
 特点：通常分为接口（UserService）和实现类（UserServiceImpl）。它负责调用 Mapper 查数据库，或者调用其他 Service。
 
-3. Mapper / DAO（数据访问类）
-作用：专门负责和数据库打交道（增删改查）。
+3. Mapper / DAO（数据访问类）  
+作用：专门负责和数据库打交道（增删改查）。  
 特点：通常在 Spring Boot + MyBatis-Plus 中，它就是一个接口（UserMapper），继承框架的 BaseMapper，不需要写实现类。
 
 4. Entity（实体类）
@@ -395,15 +400,15 @@ public class MyInterceptor implements Interceptor {
 - 在 Java（尤其是 Spring Boot）里，注解（Annotation）本质上就是一种“贴在代码上的标签”。它本身没有任何逻辑，但底层的框架（比如 Spring）看到这个标签，就会给这个类或方法加上对应的“魔法（额外功能）”。
 1. 标识类（给类贴标签）
 @Component / @Service / @Controller / @Repository
-作用：告诉 Spring：“启动的时候，把我也变成一个 Bean 放进容器里！”
+作用：告诉 Spring：“启动的时候，把我也变成一个 Bean 放进容器里！”，标注的是类，注册的是这个类实例化的对象
 区别：底层功能一模一样，只是语义不同。写业务逻辑用 @Service，写接口用 @Controller（如果你用前后端分离，一般用 @RestController）。
 @Configuration
 作用：告诉 Spring：“这是一个配置类，里面会有 @Bean 组装对象的方法”。
 @Data / @Getter / @Setter（来自 Lombok）
-作用：在编译时自动帮你生成 Get/Set 方法，不用手写。就像前端 TS 里自动生成的 interface 映射。
+作用：在编译时自动帮你生成 Get/Set 方法，不用手写。
 2. 标识方法/属性（处理请求和注入）
 @Autowired / @Resource
-作用：自动注入。把 Spring 容器里的 Bean 拿过来赋值给这个变量。
+作用：自动注入。把 Spring 容器里的 Bean 拿过来赋值给这个变量,之后当前类就可以通过这个字段调用那个 Bean 的方法
 @Bean
 作用：贴在方法上，把方法 return 的对象交给 Spring 管理。
 @RequestMapping / @GetMapping / @PostMapping
@@ -411,6 +416,8 @@ public class MyInterceptor implements Interceptor {
 @RequestBody / @RequestParam / @PathVariable
 作用：告诉 Spring：“从请求的哪个位置拿参数”。（拿 JSON、拿 Query 参数、拿 URL 路径参数）。
 3. 增强功能（AOP 和校验）
+什么是aop切面？
+AOP = Aspect-Oriented Programming，面向切面编程。它和 OOP（面向对象编程）是互补的：OOP 把代码按“对象/类”组织，AOP 把代码按“横切关注点”组织。想象你的系统是一块立体的蛋糕，按层切开是 Controller、Service、Mapper，这是纵向分层。但还有一些逻辑，比如日志、权限、事务，它们横穿所有层——每个 Service 方法都要记日志，每个写操作都要开事务。这些逻辑像刀一样横向切过整个系统，所以叫“切面”。
 @Transactional
 作用：数据库事务。方法里如果有多个数据库操作（比如下单扣库存+扣钱），只要有一个报错，全部回滚，保证数据一致。
 @Override
@@ -436,7 +443,7 @@ public class MyInterceptor implements Interceptor {
    1. updateById方法，根据id更新数据。不需要在路径中拼接id，直接在RequestBody中传递id。
    2. 从3.4.0开始，mybatis-plus支持分页插件。需要用户在配置类中配置分页插件。
    3. 常用字段注解：
-      @TableField(value = "create\_time", fill = FieldFill.INSERT)：在插入时自动填充字段值
+      @TableField(value = "create_time", fill = FieldFill.INSERT)：在插入时自动填充字段值
       @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")：在返回json数据时，格式化时间字段
 4. bean
    ‌Bean‌ 是由 ‌Spring IoC 容器‌（控制反转容器）管理的一个对象。在传统的 Java 开发中，对象通常由开发者通过 new 关键字手动创建；而在 Spring Boot 中，对象的创建、初始化、销毁等生命周期全部交给 Spring 容器统一管理。这些**被容器管理的对象就称为 ‌Bean‌**。类似前端的vuex，一个地方定义，后续在其他组件中使用定义都是同一个实例，保证了状态一致和共享
@@ -446,7 +453,17 @@ public class MyInterceptor implements Interceptor {
    1. 这是另外的概念，自己动手做组装，告诉 Spring“把我这个方法 return 出来的对象变成 Bean”
    
 5. maven项目
+- 子 POM 继承父 POM 中定义的配置，包括依赖版本、插件配置、属性等。同时，父 POM 的 <modules> 标签把子模块聚合起来，让你在根目录执行一次 mvn install 就能按顺序构建所有模块。
+- 父 POM 的核心价值是统一管理那些“所有子模块都需要、且应该保持一致”的东西。
+
 6. pom.xml可解读java版本，项目几个模块（modules）
+- modules是聚合子模块,根目录执行一次 mvn install，Maven 会按依赖关系依次构建module模块。
+- 依赖版本集中定义，比如 <spring-boot.version>4.0.3</spring-boot.version>、<jwt.version>0.9.1</jwt.version>。子模块引用时用 ${xxx.version}，升级只改一处。
+```xml
+<modules>
+  <module>ruoyi-admin</module>
+</modules>
+```
 7. Lombok 框架
    Lombok是一个Java库，它消除了重复的代码，使开发人员能够更快速地编写代码。它通过注解的方式自 动为 Java 类生成常用的样板代码（Boilerplate Code），从而极大地简化了 Java 开发过程  
    常用注解示例:
@@ -466,6 +483,59 @@ public class MyInterceptor implements Interceptor {
    ‌6. @Slf4j‌：自动生成一个名为 log 的 SLF4J 日志对象，方便直接在类中进行日志记录。
    ‌7. @NonNull‌：在方法参数或字段上使用，自动生成空值检查代码，若传入 null 则抛出
    8. @Accessors(chain = true) // 🔑 开启链式调用
+
+# pom.xml 解析
+pom中，依赖和插件是两个东西。依赖是给代码用的，插件是给构建过程用的。依赖类似前端的axios，lodash。而插件则是babel-loader,html-webpack-plugin等这些给vite使用的工具。
+
+Maven POM 的关键字不用死记，按“**项目坐标、依赖管理、构建、仓库**”四类记，看到就知道干什么。
+
+### 1. 项目坐标（我是谁）
+| 关键字 | 作用 |
+| :--- | :--- |
+| `groupId` | 组织/公司标识，如 `com.ruoyi` |
+| `artifactId` | 项目或模块名，如 `ruoyi-system` |
+| `version` | 版本号，如 `3.9.2` |
+| `packaging` | 打包方式：`jar`（默认）、`pom`（父模块）、`war` |
+| `parent` | 指定父 POM，继承其配置 |
+| `modules` | 聚合子模块，父 POM 用 |
+
+### 2. 依赖与版本管理（用哪些东西）
+| 关键字 | 作用 |
+| :--- | :--- |
+| `properties` | 自定义变量，如 `<java.version>17</java.version>`，下面用 `${java.version}` 引用 |
+| `dependencies` | **实际引入**依赖，子模块会继承父 POM 里的这部分 |
+| `dependencyManagement` | **只声明版本，不实际引入**，子模块按需引用时省略版本 |
+| `dependency` | 单个依赖，内含 `groupId`、`artifactId`、`version` |
+| `scope` | 依赖作用域：`compile`（默认）、`test`、`provided`、`runtime`、`import`（导入 BOM） |
+| `type` | 依赖类型，默认 `jar`，导入 BOM 时用 `pom` |
+| `optional` | 是否可选依赖，`true` 时不会传递给别人 |
+| `exclusions` | 排除传递依赖，解决冲突常用 |
+
+### 3. 构建配置（怎么编译打包，插件）
+| 关键字 | 作用 |
+| :--- | :--- |
+| `build` | 构建配置总入口 |
+| `plugins` | **实际启用**插件，所有子模块继承 |
+| `pluginManagement` | **只管理插件版本和配置，不实际启用**，子模块按需声明 |
+| `plugin` | 单个插件 |
+| `configuration` | 插件或编译器的具体参数 |
+| `resources` | 资源文件目录和过滤规则 |
+| `finalName` | 打包后的文件名 |
+
+### 4. 仓库与发布（从哪下、发去哪）
+| 关键字 | 作用 |
+| :--- | :--- |
+| `repositories` | 依赖仓库，如阿里云镜像 |
+| `pluginRepositories` | 插件仓库 |
+| `distributionManagement` | 发布到私服/远程仓库的配置 |
+
+### 最需要牢记的几组区别
+
+1. **`dependencies` vs `dependencyManagement`**：前者真引入，后者只定版本。子 POM 在 `dependencyManagement` 里写版本可省略，在 `dependencies` 里必须写（除非父 POM 已管理）。
+2. **`plugins` vs `pluginManagement`**：前者对所有子模块生效，后者只定配置、子模块声明才生效。
+3. **`scope` 的 `import`**：只能配合 `type=pom` 用在 `dependencyManagement` 里，用来导入 BOM（如 `spring-boot-dependencies`）。
+4. **`packaging=pom`**：父模块或聚合模块用，本身不打 jar。
+5. **`properties` + `${}`**：统一版本号的核心手段，改一处全生效。
 
 
 # MyBatis-Plus基础概览
@@ -536,7 +606,7 @@ dataSourceMapper.selectList(
 那么service中的方法名和impl中的方法实际逻辑是如何绑定的？
 编译期通过 implements 导致的绑定
 
-2. Class\<? extends DataSourceAdapter> clazz = adapterClasses.get(type)
+2. Class<? extends DataSourceAdapter> clazz = adapterClasses.get(type)
    1. 反射实例化：根据运行时的信息动态决定 new 哪个类
    2. 反射是如何拿到实例和加载对应的实现方法？反射后就拿到了对应的实例，然后就可以调用实例的方法。用if写死其实也行，但是违法了开闭原则，每次加一个新的适配器就需要改代码。
 3. SPI（Service Provider Interface，服务提供者接口）是 Java 内置的一套"插件发现机制"：接口方只定义规范，实现方把实现类写在一个约定好的文件里，运行时由 JVM 自动发现并加载。
@@ -822,7 +892,7 @@ List result = list.stream()
 
 # 开发中注意事项
 
-1. java不同于js，有类和实例的概念，本着单一原则，创建的实例需要缓存起来，每次直接去缓存中读取创建的实例，而不是每次去new
+1. java不同于js，有类和实例的概念，本着**单一原则**，创建的实例需要缓存起来，每次直接去缓存中读取创建的实例，而不是每次去new
 2. 反射实例化: 平时我们 new 对象是"写死在代码里的"，反射实例化是"根据运行时的信息动态决定 new 哪个类"
 
 ```java
@@ -863,6 +933,7 @@ public DataSourceAdapter getAdapter(String type) {
 后端接收:  转成 Java 对象 User(name="张三", age=25)
 后端响应:  Java 对象转成 JSON 返回
 最常用的两个类: ObjectMapper(主入口，JSON 与对象互转), TypeReference(携带泛型信息，解决类型擦除)
+Jackson 序列化时，会遍历列表里的每个 SysWork 对象，把它的 getter 对应的字段输出成 JSON 数组
 
 4. selectList 本身不保证任何顺序。SQL 标准里，没有 ORDER BY 的查询，返回顺序由数据库实现决定，可能受执行计划、索引、并发、分片、副本等因素影响，每次都可能不一样。要保证每次返回顺序一致，必须显式指定 ORDER BY，并且排序字段最好能唯一确定一行。
 ```text
@@ -937,7 +1008,7 @@ Sorted Set（有序集合，ZSet）
          }
      }
    ```
-2. Class\<? extends DataSourceAdapter> clazz = adapterClasses.get(type);
+2. Class<? extends DataSourceAdapter> clazz = adapterClasses.get(type);
   上面的写法是反射实例化
 3. private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false); 
 ```java
