@@ -39,25 +39,25 @@
 作用：专门负责和数据库打交道（增删改查）。  
 特点：通常在 Spring Boot + MyBatis-Plus 中，它就是一个接口（UserMapper），继承框架的 BaseMapper，不需要写实现类。
 
-4. Entity（实体类）
-作用：和数据库表字段一一对应的类。表里有什么字段，它里面就有什么属性。**如果不做vo，那么entity的数据都会返回给前端**
+4. Entity（实体类）  
+作用：和数据库表字段一一对应的类。表里有什么字段，它里面就有什么属性。**如果不做vo，那么entity的数据都会返回给前端**  
 特点：通常放在 entity 或 domain 包下，使用 @Data 注解。
 
-5. DTO（Data Transfer Object，数据传输对象）
-作用：前端传给后端的参数，或者后端微服务之间传递的数据，通常封装成 DTO。
+5. DTO（Data Transfer Object，数据传输对象）  
+作用：前端传给后端的参数，或者后端微服务之间传递的数据，通常封装成 DTO。  
 例子：前端注册时只传了手机号和密码，但 Entity 里还有创建时间、状态等字段。这时候我们用一个 UserRegisterDTO 来接收前端参数。这样前端就可以通过参数来修改创建时间和状态。
-
-6. VO（View Object，视图对象）
-作用：后端返回给前端展示的数据。
+ 
+6. VO（View Object，视图对象）  
+作用：后端返回给前端展示的数据。  
 例子：前端查用户列表，需要展示用户的订单数量，但数据库 User 表里没有订单数量。这时候查出来后，组装成一个 UserInfoVO 返回给前端。
 
-7. Config（配置类）
-作用：替代传统的 XML 配置文件。比如你写的 MinioConfig，用来在启动时生成并注入一些全局对象（Bean）。
+7. Config（配置类）  
+作用：替代传统的 XML 配置文件。比如你写的 MinioConfig，用来在启动时生成并注入一些全局对象（Bean）。  
 
-8. Utils（工具类）
+8. Utils（工具类）  
 作用：存放静态方法（static），比如日期格式化、加密解密、字符串处理。不需要实例化，直接用 类名.方法名() 调用。
 
-9. Exception（异常类）
+9. Exception（异常类）  
 作用：定义业务报错。比如 BusinessException，当用户余额不足时抛出，由全局异常处理器统一捕获并返回给前端友好的提示。
 
 ## 配置类（注解）
@@ -74,12 +74,12 @@
 ```
 
 # spring核心
-1. IoC 和 DI
-IoC（控制反转）：对象的创建和依赖管理交给 Spring 容器。
-DI（依赖注入）：容器把依赖注入到对象里。
-注入方式：构造器注入（推荐）、setter 注入、字段注入（@Autowired）。
+1. IoC 和 DI  
+IoC（控制反转）：对象的创建和依赖管理交给 Spring 容器。  
+DI（依赖注入）：容器把依赖注入到对象里。  
+注入方式：构造器注入（推荐）、setter 注入、字段注入（@Autowired）。  
 
-2. Bean 生命周期
+2. Bean 生命周期  
 实例化 → 属性注入 → 初始化（@PostConstruct）→ 使用 → 销毁（@PreDestroy）。
 
 3. Bean 作用域
@@ -107,8 +107,10 @@ DI（依赖注入）：容器把依赖注入到对象里。
 
 ## 文件层级结构
 
-主流模式
-cn.dip.platform
+主流模式  
+cn.dip.platform  
+|--- src   
+
 ├── common          # 通用组件（所有业务共用）
 │   ├── config      # 配置类
 │   ├── exception   # 异常定义
@@ -132,10 +134,11 @@ cn.dip.platform
 ├── registry    # 注册中心
 └── impl        # 各数据源实现
 
-按业务模块将controller、service、mapper、domain放在一起，改起来方便
+按业务模块将controller、service、mapper、domain放在一起，改起来方便  
 
-传统写法，小型项目
-cn.dip.platform
+传统写法，小型项目  
+cn.dip.platform  
+
 ├── controller
 │   ├── DataSourceController.java
 │   └── ClusterController.java
@@ -175,12 +178,12 @@ cn.dip.platform
 └────────────────────────────────────────┘
 ### domain
 
-domain层，文件夹名称不固定（domain，entity‌，model‌），可能文件夹随便取，文件名叫XXXDO.java。文件中通常使用@Data等Lombok注解
-存放实体类，与数据库中的属性保持一致，存放属性和操作属性的get，set方法
-@Data  Lombok 注解，自动生成 getter/setter
-@Data 实际上是一个“全家桶”，它等价于以下五个注解的组合：
-1. @Getter（生成所有属性的 get 方法）
-2. @Setter（生成所有属性的 set 方法）
+domain层，文件夹名称不固定（domain，entity‌，model‌），可能文件夹随便取，文件名叫XXXDO.java。文件中通常使用@Data等Lombok注解  
+存放实体类，与数据库中的属性保持一致，存放属性和操作属性的get，set方法  
+@Data  Lombok 注解，自动生成 getter/setter  
+@Data 实际上是一个“全家桶”，它等价于以下五个注解的组合：  
+1. @Getter（生成所有属性的 get 方法）  
+2. @Setter（生成所有属性的 set 方法）  
 3. @ToString（生成 toString 方法）
 4. @EqualsAndHashCode（生成 equals 和 hashCode 方法）
 5. @RequiredArgsConstructor（为 final 和 @NonNull 字段生成构造方法）
@@ -227,9 +230,9 @@ public interface UserMapper extends BaseMapper<User> {
 
 ### service层
 
-给controller层的类提供接口,仅包含方法声明，不涉及具体实现逻辑.
-service文件夹的接口定义了业务逻辑的"做什么"，impl文件夹的实现类负责"怎么做"
-service层中还有一个impl层，impl文件夹主要用于存放接口的具体实现类，是代码分层设计里的重要组成部分。
+给controller层的类提供接口,仅包含方法声明，不涉及具体实现逻辑.  
+service文件夹的接口定义了业务逻辑的"做什么"，impl文件夹的实现类负责"怎么做"  
+service层中还有一个impl层，impl文件夹主要用于存放接口的具体实现类，是代码分层设计里的重要组成部分。  
 
 ```java
 @Service
@@ -247,8 +250,8 @@ public class UserServiceImpl implements UserService {
 
 ### controller层
 
-给前端提供接口的类，主要负责接收前端的请求，调用service层的方法，返回结果。
-关键字： @RestController、@GetMapping、@PostMapping、@PathVariable、@RequestBody
+给前端提供接口的类，主要负责接收前端的请求，调用service层的方法，返回结果。  
+关键字： @RestController、@GetMapping、@PostMapping、@PathVariable、@RequestBody  
 
 ```java
 @RestController
@@ -395,38 +398,38 @@ public class MyInterceptor implements Interceptor {
 ```
 
 ## 概念
-```text
-什么是注解，注解有什么作用，有哪些注解？
+什么是注解，注解有什么作用，有哪些注解？  
 - 在 Java（尤其是 Spring Boot）里，注解（Annotation）本质上就是一种“贴在代码上的标签”。它本身没有任何逻辑，但底层的框架（比如 Spring）看到这个标签，就会给这个类或方法加上对应的“魔法（额外功能）”。
-1. 标识类（给类贴标签）
-@Component / @Service / @Controller / @Repository
-作用：告诉 Spring：“启动的时候，把我也变成一个 Bean 放进容器里！”，标注的是类，注册的是这个类实例化的对象
+
+1. 标识类（给类贴标签）  
+@Component / @Service / @Controller / @Repository  
+作用：告诉 Spring：“启动的时候，把我也变成一个 Bean 放进容器里！”，标注的是类，注册的是这个类实例化的对象  
 区别：底层功能一模一样，只是语义不同。写业务逻辑用 @Service，写接口用 @Controller（如果你用前后端分离，一般用 @RestController）。
-@Configuration
-作用：告诉 Spring：“这是一个配置类，里面会有 @Bean 组装对象的方法”。
-@Data / @Getter / @Setter（来自 Lombok）
-作用：在编译时自动帮你生成 Get/Set 方法，不用手写。
-2. 标识方法/属性（处理请求和注入）
-@Autowired / @Resource
-作用：自动注入。把 Spring 容器里的 Bean 拿过来赋值给这个变量,之后当前类就可以通过这个字段调用那个 Bean 的方法
-@Bean
-作用：贴在方法上，把方法 return 的对象交给 Spring 管理。
-@RequestMapping / @GetMapping / @PostMapping
-作用：路由映射。告诉前端：“你发这个 URL 的 GET/POST 请求，就来找我这个方法处理”。这相当于前端 Vue Router 里的路由配置。
-@RequestBody / @RequestParam / @PathVariable
-作用：告诉 Spring：“从请求的哪个位置拿参数”。（拿 JSON、拿 Query 参数、拿 URL 路径参数）。
-3. 增强功能（AOP 和校验）
-什么是aop切面？
-AOP = Aspect-Oriented Programming，面向切面编程。它和 OOP（面向对象编程）是互补的：OOP 把代码按“对象/类”组织，AOP 把代码按“横切关注点”组织。想象你的系统是一块立体的蛋糕，按层切开是 Controller、Service、Mapper，这是纵向分层。但还有一些逻辑，比如日志、权限、事务，它们横穿所有层——每个 Service 方法都要记日志，每个写操作都要开事务。这些逻辑像刀一样横向切过整个系统，所以叫“切面”。
-@Transactional
-作用：数据库事务。方法里如果有多个数据库操作（比如下单扣库存+扣钱），只要有一个报错，全部回滚，保证数据一致。
-@Override
-作用：告诉编译器：“我这个方法是重写父类的”。如果你名字拼错了，编译器会立刻标红报错。
-@Valid 或 @Validated
-作用：配合 DTO 里的 @NotBlank、@NotNull 等，自动校验前端传过来的参数是否合法。
-4. 序列化和反序列化
-序列化是 Java 对象 → JSON，反序列化是 JSON → Java 对象。一般前端传递的json参数就需要返序列化处理
-```
+@Configuration  
+作用：告诉 Spring：“这是一个配置类，里面会有 @Bean 组装对象的方法”。  
+@Data / @Getter / @Setter（来自 Lombok）  
+作用：在编译时自动帮你生成 Get/Set 方法，不用手写。  
+2. 标识方法/属性（处理请求和注入）  
+@Autowired / @Resource  
+作用：自动注入。把 Spring 容器里的 Bean 拿过来赋值给这个变量,之后当前类就可以通过这个字段调用那个 Bean 的方法  
+@Bean  
+作用：贴在方法上，把方法 return 的对象交给 Spring 管理。  
+@RequestMapping / @GetMapping / @PostMapping  
+作用：路由映射。告诉前端：“你发这个 URL 的 GET/POST 请求，就来找我这个方法处理”。这相当于前端 Vue Router 里的路由配置。  
+@RequestBody / @RequestParam / @PathVariable  
+作用：告诉 Spring：“从请求的哪个位置拿参数”。（拿 JSON、拿 Query 参数、拿 URL 路径参数）。  
+3. 增强功能（AOP 和校验）  
+什么是aop切面？  
+AOP = Aspect-Oriented Programming，面向切面编程。它和 OOP（面向对象编程）是互补的：OOP 把代码按“对象/类”组织，AOP 把代码按“横切关注点”组织。想象你的系统是一块立体的蛋糕，按层切开是 Controller、Service、Mapper，这是纵向分层。但还有一些逻辑，比如日志、权限、事务，它们横穿所有层——每个 Service 方法都要记日志，每个写操作都要开事务。这些逻辑像刀一样横向切过整个系统，所以叫“切面”。  
+@Transactional  
+作用：数据库事务。方法里如果有多个数据库操作（比如下单扣库存+扣钱），只要有一个报错，全部回滚，保证数据一致。  
+@Override  
+作用：告诉编译器：“我这个方法是重写父类的”。如果你名字拼错了，编译器会立刻标红报错。  
+@Valid 或 @Validated  
+作用：配合 DTO 里的 @NotBlank、@NotNull 等，自动校验前端传过来的参数是否合法。  
+4. 序列化和反序列化  
+序列化是 Java 对象 → JSON，反序列化是 JSON → Java 对象。一般前端传递的json参数就需要返序列化处理  
+
 
 1. spring mvc框架
    1. Spring 3.1及以后版本中，推荐使用Java配置而非XML配置。springMvc注解，主要用于‌控制请求映射‌、‌绑定请求参数‌以及‌处理响应数据‌，是开发 Java Web 应用时的核心工具。常用的核心注解包括 ‌@Controller‌、‌@RestController‌、‌@RequestMapping‌、‌@RequestParam‌、‌@PathVariable‌ 和 ‌@ResponseBody‌ 等。
@@ -556,6 +559,9 @@ dataSourceMapper.selectList(
 多表联查：条件构造器不擅长，还是写 XML 或 @Select。
 复杂 SQL：比如子查询、窗口函数，建议手写 SQL。
 简单更新：LambdaUpdateWrapper 可以只更新指定字段。
+
+# xml语法
+1. <if> 是 MyBatis 的条件判断标签，if标签必须搭配test属性使用，这是 MyBatis 动态 SQL 的固定语法。test 里面写什么表达式，就根据这个表达式的真假来判断是否执行对应的 SQL 语句。
 
 # Java 8+ 新特性
 
