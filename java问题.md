@@ -30,7 +30,44 @@
         3. 隔离性（Isolation）：多个事务并发执行时，每个事务的执行操作，不会被其他事务的执行操作所干扰
         4. 持久性（Durability）：事务执行完成后，数据库状态必须持久化存储
    ```
+    3. 状态机
+    描述的是一个对象在有限个状态之间，按规则流转的模型。核心是：对象在某一时刻只能处于一个状态，状态之间不是随便跳的，只有特定事件触发、满足特定条件时，才能从 A 状态变成 B 状态。
 
+
+# 状态码
+
+状态码用 String 还是 Long？
+
+| |String 状态码|Long 状态码
+|---|---|---|
+|数据库列|VARCHAR(10) |BIGINT / INT|
+|可读性|	"0" 待处理、"1" 处理中，语义靠枚举解释|	0、1，同样靠枚举|
+|扩展性|	以后想用 "PENDING"、"PROCESSING" 这种字符串状态，不用改表|	只能用数字，语义弱|
+|与 RuoYi 一致性|	RuoYi 的 status、del_flag 大多是 String（"0"、"1"）	RuoYi 的 status 不是 Long|
+|MyBatis 映射|	#{status} 直接传字符串|	需要 Long，枚举 code 也得是 Long|
+|前端传参|	JSON 里 "status": "0"|	"status": 0|
+
+## 状态流转
+有两种写法：
+1. 第一种用 Set 存当前状态允许的事件
+```java
+PENDING("0", "待处理", Set.of("accept")),
+
+public boolean canTrigger(String event) {
+    return allowedEvents.contains(event);
+}
+```
+2. switch 直接判断
+```java
+public boolean canTrigger(String event) {
+  return switch (this) {
+    case PENDING -> "accept".equals(event);
+    case PROCESSING -> "process".equals(event) || "close".equals(event);
+    case DONE -> "close".equals(event);
+    case CLOSED -> false;
+  };
+}
+```
 
 
 # 坑

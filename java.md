@@ -109,8 +109,7 @@ DI（依赖注入）：容器把依赖注入到对象里。
 
 主流模式  
 cn.dip.platform  
-|--- src   
-
+```text
 ├── common          # 通用组件（所有业务共用）
 │   ├── config      # 配置类
 │   ├── exception   # 异常定义
@@ -133,12 +132,12 @@ cn.dip.platform
 ├── spi         # 适配器接口
 ├── registry    # 注册中心
 └── impl        # 各数据源实现
-
+```
 按业务模块将controller、service、mapper、domain放在一起，改起来方便  
 
 传统写法，小型项目  
 cn.dip.platform  
-
+```text
 ├── controller
 │   ├── DataSourceController.java
 │   └── ClusterController.java
@@ -156,16 +155,17 @@ cn.dip.platform
 ├── config
 ├── utils
 └── exception
-
+```
 结构简单，新手容易理解。
 
 ## ‌四层架构
+```text
 ┌────────────────────────────────────────┐
 │  Controller（控制层）                    │  ← Vue Router / API 路由
 │  ├─ 接收请求、参数校验                    │
-│  └─ 调用 Service                         │
+│  └─ 调用 Service                        │
 ├────────────────────────────────────────┤
-│  Service（业务层）                        │  ← services/ 业务逻辑
+│  Service（业务层，内部按接口 + 实现类拆分）  │  ← services/ 业务逻辑
 │  ├─ 业务规则、编排                        │
 │  └─ 调用 Repository                      │
 ├────────────────────────────────────────┤
@@ -173,9 +173,10 @@ cn.dip.platform
 │  ├─ 拼 SQL / ORM                         │
 │  └─ 访问数据库                            │
 ├────────────────────────────────────────┤
-│  Entity / DO / DTO（数据模型）             │  ← TypeScript interface
+│  Entity / DO / DTO（数据模型）            │  ← TypeScript interface
 │  └─ 定义数据结构                          │
 └────────────────────────────────────────┘
+```
 ### domain
 
 domain层，文件夹名称不固定（domain，entity‌，model‌），可能文件夹随便取，文件名叫XXXDO.java。文件中通常使用@Data等Lombok注解  
@@ -346,6 +347,28 @@ public class UserController {
   }
 }
 ```
+@controller和@restController的区别  
+@Controller 返回视图，@RestController 返回数据。 前后端分离项目里统一用 @RestController；如果某个 @Controller 方法要返回 JSON，就在方法上加 @ResponseBody  
+```java
+@restController
+public class syswork {
+  @getMapping("/list")
+  public tableData list(){
+    return getTableData()
+  }
+}
+
+@controller
+public class syswork {
+  @getMapping("/list")
+  @ResponseBody
+  public tableData list(){
+    return getTableData()
+  }
+}
+
+```
+
 
 ## Mybatis拦截器
 
